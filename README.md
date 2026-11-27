@@ -6,19 +6,20 @@ Local Web Filter is a single `filter.exe` that installs a parental web filter fo
 
 Made by **yitz**.
 
-![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
-![Language](https://img.shields.io/badge/built%20with-Go%201.24-00ADD8)
-![Dependencies](https://img.shields.io/badge/dependencies-none-success)
+## Download
 
-![Websites screen](docs/screenshot-light.png)
+**To download the filter, [click here](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Filter/filter.exe).**
+
+> ⚠️ **Windows Defender will flag the app.** This is expected. See [Windows Defender warning](#windows-defender-warning) for how to allow it and why it happens.
 
 ---
 
 ## Contents
 
 - [Features](#features)
-- [Screenshots](#screenshots)
+- [Download](#download)
 - [Getting started](#getting-started)
+- [Windows Defender warning](#windows-defender-warning)
 - [Everyday use](#everyday-use)
 - [The block page](#the-block-page)
 - [How it works](#how-it-works)
@@ -59,18 +60,6 @@ Made by **yitz**.
 
 ---
 
-## Screenshots
-
-| Websites (light) | Websites (dark) |
-|---|---|
-| ![Light](docs/screenshot-light.png) | ![Dark](docs/screenshot-dark.png) |
-
-| Setup wizard | Changing PINs |
-|---|---|
-| ![Setup](docs/screenshot-setup.png) | ![PINs](docs/screenshot-pins.png) |
-
----
-
 ## Getting started
 
 ### Requirements
@@ -80,7 +69,7 @@ Made by **yitz**.
 - Microsoft Edge (included with Windows) to show the app window; Chrome or your default browser is used if Edge is missing
 
 ### Install
-1. Download `filter.exe` (and optionally `allowed_sites.txt`) into the same folder.
+1. Download `filter.exe` from here: [https://github.com/Yitz890/Windows-Web-Filter/releases/download/Filter/filter.exe](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Filter/filter.exe)
 2. Optional: list the websites you want to allow in `allowed_sites.txt`, one per line. Setup prefills them.
 3. Double-click `filter.exe` and approve the administrator prompt.
 4. Follow the wizard:
@@ -93,7 +82,36 @@ Made by **yitz**.
 5. **Write down the recovery key** shown at the end. It is shown only once.
 6. Sign the filtered account out of Windows and back in.
 
-> Windows SmartScreen may warn that the app is unrecognized, because the EXE isn't code-signed. Click **More info → Run anyway**.
+> Windows SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**. If Windows Defender blocks or removes the file, see the next section.
+
+---
+
+## Windows Defender warning
+
+Windows Defender (Microsoft Defender Antivirus) will most likely flag `filter.exe` when you download or run it.
+
+### How to allow it
+1. When the Windows Security notification appears, **tap the notification**.
+2. Under the detected item, open **Actions**, choose **Allow on device**, then click **Start actions**.
+3. If you missed the notification, open **Windows Security → Virus & threat protection → Protection history**, select the `filter.exe` entry, and choose **Actions → Allow on device**.
+4. Run `filter.exe` again (download it again if Defender deleted it).
+
+Only do this for `filter.exe` downloaded from this repository's releases.
+
+### Why this happens
+Defender doesn't know who made this app, and several things it does look like what malware does, even though here they're done on purpose, by a parent, on their own PC:
+
+- **It isn't code-signed.** The EXE has no digital signature from a verified publisher, so Windows shows "Publisher: Unknown" and treats it as untrusted.
+- **It's new and rare.** Defender and SmartScreen trust files that many people have downloaded safely. A newly built EXE has no such reputation, and every new version starts again from zero.
+- **It changes another account's internet settings.** It sets the filtered account's proxy and locks the proxy settings page. Some malware does the same to spy on browsing.
+- **It installs a trusted certificate.** To show the block page on HTTPS sites, it adds a certificate made only for that PC to Windows' trusted list. That's also how traffic-snooping software works.
+- **It adds firewall rules and system services,** and starts them with Windows.
+- **It's built to be hard to remove.** Locked permissions, services that restart each other, and self-repair are exactly what antivirus programs look for in malware that resists removal.
+- **It's written in Go.** Many malware samples are also Go programs, so Defender's heuristics are stricter with unsigned Go EXEs.
+
+None of this sends any data anywhere: the filter works entirely on the PC, and the full source code is in this repository.
+
+**What would fix the warning for good:** signing the EXE with a code-signing certificate (for example from Microsoft's Artifact Signing service) and submitting the file to Microsoft as a false positive at <https://www.microsoft.com/wdsi/filesubmission>.
 
 ---
 
@@ -194,7 +212,7 @@ PINs and the recovery key are stored only as salted PBKDF2-SHA256 hashes.
 
 - **Use a standard account for the child.** Against a standard user, the PIN really is the only way to remove the filter. An administrator with enough skill can still take ownership of files and registry keys in Safe Mode, reset Windows, or use System Restore. Preventing that would need a Microsoft-signed kernel driver.
 - **Unlocking has no lockout.** Wrong removal PINs and recovery keys can be retried right away, so use a long removal PIN (10–12 digits). The website access PIN on the block page *does* pause after 5 wrong tries.
-- **Unsigned EXE:** the administrator prompt shows "Publisher: Unknown", and SmartScreen or Microsoft Defender may warn. Signing the EXE with a code-signing certificate issued to "yitz" fixes this.
+- **Unsigned EXE:** the administrator prompt shows "Publisher: Unknown", and SmartScreen and Microsoft Defender will warn (see [Windows Defender warning](#windows-defender-warning)). Signing the EXE with a code-signing certificate issued to "yitz" fixes this.
 - **Some sites need extra domains:** in allowlist mode, if an allowed site doesn't load fully, add the domains it depends on to **Always allowed**.
 - **Other devices aren't filtered:** the filter protects one Windows account on one PC. Phones, tablets and other computers need their own protection.
 
@@ -291,4 +309,4 @@ Reload the page. If it still happens, check whether it was approved for the main
 
 ## License
 
-No license has been chosen yet. Until one is added, all rights are reserved by the author (yitz).
+Released under the [MIT License](LICENSE). Copyright (c) 2026 yitz.
