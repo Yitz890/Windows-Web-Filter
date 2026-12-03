@@ -8,7 +8,7 @@ Made by **yitz**.
 
 ## Download
 
-**To download the filter, [click here](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Filter/filter.exe).**
+**To download the filter, [click here](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Bugs_Fixes/filter.exe).**
 
 > ⚠️ **Windows Defender will flag the app.** This is expected. See [Windows Defender warning](#windows-defender-warning) for how to allow it and why it happens.
 
