@@ -2,7 +2,7 @@
 
 **A locally controlled internet filter for Windows: no account, no subscription, no outside filtering service.**
 
-Local Web Filter is a single `filter.exe` that installs a parental web filter for one Windows account. You choose the websites, blocked sites show your own block page, and a parent can approve a site for a few minutes, a custom time or forever with a PIN. While it's locked, the filter can't be stopped or removed without your removal PIN, even from an administrator account.
+Local Web Filter is a single `filter.exe` that installs a parental web filter for one Windows account. You choose the websites, blocked sites show your own block page, and a parent can approve a site for a few minutes, a custom time or forever by clicking the lock icon 7 times on the block page and entering a PIN. While it's locked, the filter can't be stopped or removed without your removal PIN, even from an administrator account.
 
 Made by **yitz**.
 
@@ -42,6 +42,7 @@ Made by **yitz**.
 
 **Access with a PIN**
 - **Your own block page:** blocked sites show your block page at the site's own address, including HTTPS sites.
+- **Hidden unlock prompt:** click the lock icon on the block page **7 times** to reveal the PIN prompt.
 - **Timed approvals:** approve a site from the block page or the app for **5, 10, 15, 20 or 30 minutes**, a **custom** time, or **forever**.
 - **Approvals really end:** when the time is up, open connections to the site are closed within seconds, so the next click shows the block page.
 
@@ -73,12 +74,12 @@ Made by **yitz**.
 2. Optional: list the websites you want to allow in `allowed_sites.txt`, one per line. Setup prefills them.
 3. Double-click `filter.exe` and approve the administrator prompt.
 4. Follow the wizard:
-   1. **Account:** choose the account to filter. If it's an administrator, setup offers to make it a standard user.
-   2. **Websites:** choose the mode and type or paste websites.
-   3. **PINs:**
-      - **Website access PIN** (4 digits): typed on the block page to approve sites.
-      - **Removal PIN** (4–12 digits): unlocks the app and uninstalls. Use 10–12 digits.
-   4. **Review**, then **Install**.
+  1. **Account:** choose the account to filter. If it's an administrator, setup offers to make it a standard user.
+  2. **Websites:** choose the mode and type or paste websites.
+  3. **PINs:**
+    - **Website access PIN** (4 digits): typed on the block page (after clicking the lock icon 7 times) to approve sites.
+    - **Removal PIN** (4–12 digits): unlocks the app and uninstalls. Use 10–12 digits.
+  4. **Review**, then **Install**.
 5. **Write down the recovery key** shown at the end. It is shown only once.
 6. Sign the filtered account out of Windows and back in.
 
@@ -131,7 +132,9 @@ To update, run a newer `filter.exe`, unlock it, and click **Update** in Settings
 
 ## The block page
 
-Blocked pages show the built-in block page. To use your own, open **Settings → Block page → Edit in Notepad**, or place a `block_page.html` next to `filter.exe` before installing.
+Blocked pages show the built-in block page. To unblock a website directly from the block page, click the **lock icon 7 times** to open the PIN prompt, then enter your website access PIN and choose how long to allow it.
+
+To use your own block page, open **Settings → Block page → Edit in Notepad**, or place a `block_page.html` next to `filter.exe` before installing.
 
 The filter fills in a few placeholders and adds information about the blocked site:
 
@@ -150,163 +153,3 @@ fetch(window.LWF.api, {
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ site: LWF.site, pin: '1234', minutes: 30 })   // or { ..., permanent: true }
 });
-```
-
-The PIN is checked by the filter itself and is never stored in the page. After 5 wrong PINs, approvals pause for 5 minutes, then longer each time.
-
----
-
-## How it works
-
-```
- Filtered account's browser
-          │  (system proxy, locked by policy)
-          ▼
- ┌──────────────────────────┐     allowed ──► direct, private tunnel (never decrypted)
- │  Filter service          │
- │  127.0.0.1:18765         │     blocked ──► block page at the site's own address
- │  runs as LocalService    │                 (certificate made only for this PC)
- └──────────────────────────┘
-          ▲
- Windows Firewall: the filtered account may only reach the internet through the filter
-          ▲
- ┌──────────────────────────┐
- │  Guard service (SYSTEM)  │  restarts the filter, repairs settings, holds the lock,
- │  127.0.0.1:18766         │  unlocks only with the removal PIN or recovery key
- └──────────────────────────┘
-```
-
-- **Proxy:**
-  - The filtered account's Windows proxy points to the filter, and policy locks the proxy settings page.
-  - Original settings are backed up and restored on uninstall.
-- **Firewall:** per-account outbound block rules cover all internet addresses, except the home network and the filter on the PC itself.
-- **HTTPS:**
-  - Setup creates a certificate authority unique to that PC and trusts it.
-  - Only **blocked** sites are answered with it, to show the block page.
-  - Allowed sites pass through a normal encrypted tunnel that the filter can't read.
-- **YouTube embed mode:** only `youtube.com/embed/...` frames, and requests made from inside them, are allowed. The YouTube site, `youtu.be` links and YouTube's saved app copy (service worker) are blocked, and the saved copy is removed from the browser.
-- **Approvals:** stored with an expiry time. Every 3 seconds, the filter closes connections to sites that are no longer allowed.
-- **Lock:** while locked, the services, their registry settings and the program folder are owned by SYSTEM and read-only for administrators. Unlocking asks the guard, which checks the PIN or recovery key and restores rights for up to 30 minutes.
-- **App window:**
-  - The app is a local web interface served by `filter.exe` on a random loopback port, protected by a one-time token.
-  - It's shown in an Edge "app" window with password saving turned off.
-
-### Files and locations
-
-| Path | What's there |
-|---|---|
-| `C:\Program Files\Local Web Filter\filter.exe` | The program (also runs both services) |
-| `…\allowed_sites.txt`, `…\blocked_sites.txt` | Website lists, one domain per line |
-| `…\block_page.html` | Your custom block page (optional) |
-| `…\config.json` | Mode, YouTube option and the website access PIN hash |
-| `…\install.json` | Filtered account, backups, removal PIN and recovery key hashes (administrators/SYSTEM only) |
-| `…\state\` | Approvals, logs (`service.log`, `guard.log`), list backups |
-| `…\ca\` | This PC's block-page certificate |
-| `%ProgramData%\Microsoft\Windows\Start Menu\Programs\Local Web Filter.lnk` | Start-menu shortcut |
-
-PINs and the recovery key are stored only as salted PBKDF2-SHA256 hashes.
-
----
-
-## Security and limits
-
-- **Use a standard account for the child.** Against a standard user, the PIN really is the only way to remove the filter. An administrator with enough skill can still take ownership of files and registry keys in Safe Mode, reset Windows, or use System Restore. Preventing that would need a Microsoft-signed kernel driver.
-- **Unlocking has no lockout.** Wrong removal PINs and recovery keys can be retried right away, so use a long removal PIN (10–12 digits). The website access PIN on the block page *does* pause after 5 wrong tries.
-- **Unsigned EXE:** the administrator prompt shows "Publisher: Unknown", and SmartScreen and Microsoft Defender will warn (see [Windows Defender warning](#windows-defender-warning)). Signing the EXE with a code-signing certificate issued to "yitz" fixes this.
-- **Some sites need extra domains:** in allowlist mode, if an allowed site doesn't load fully, add the domains it depends on to **Always allowed**.
-- **Other devices aren't filtered:** the filter protects one Windows account on one PC. Phones, tablets and other computers need their own protection.
-
----
-
-## Uninstalling and recovery
-
-1. Open Local Web Filter and unlock it with the **removal PIN** or the **recovery key**.
-2. Go to **Settings → Uninstall** and confirm.
-
-Everything is removed and the original network settings are restored. Your website lists are saved to a **Local Web Filter backup** folder on your Desktop.
-
-If you've lost the removal PIN, enter the **recovery key** in the unlock box instead. There's no way to remove the filter through the app without one of the two.
-
----
-
-## Building from source
-
-You need **Go 1.24+**. There are no third-party Go modules: everything uses the standard library and Windows system DLLs.
-
-**On Windows:**
-
-```cmd
-build.cmd
-```
-
-**From Linux or macOS (cross-compile):**
-
-```bash
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui" -o filter.exe .
-```
-
-`rsrc_windows_amd64.syso` holds the icon, version information and the administrator manifest, and is linked in automatically. To rebuild it after editing `app.rc`, `app.manifest` or `app.ico`:
-
-```bash
-llvm-windres --target=pe-x86-64 -O coff -i app.rc -o rsrc_windows_amd64.syso
-```
-
-**Preview the app window on Linux or macOS** (runs with a pretend backend; nothing is installed):
-
-```bash
-go run . -ui setup     # setup wizard
-go run . -ui manage    # management app (test removal PIN: 0090)
-# then open the address written to /tmp/lwf-ui-url.txt
-```
-
-**Run the filter core on Linux or macOS** for testing:
-
-```bash
-go run . -dir /tmp/lwf -mode allowlist -pin 1234
-curl -x http://127.0.0.1:18765 --cacert /tmp/lwf/ca.crt https://example.com
-```
-
----
-
-## Project structure
-
-| File | Purpose |
-|---|---|
-| `core.go` | Filtering proxy: decisions, approvals, PIN checks, block page, per-PC certificate authority, YouTube embed rules |
-| `ui_server.go` | Local web server for the app window (token-protected) |
-| `ui.html` | The app interface: setup wizard and management screens |
-| `ui_windows.go` | Windows backend for the app: state, lists, approvals, PINs, install/update/uninstall tasks |
-| `main_windows.go` | Entry point, services, install, update, removal, website-list and Start-menu helpers |
-| `lock_windows.go` | Removal protection, recovery key, guard unlock endpoint |
-| `service_windows.go` | Windows service runner |
-| `com_windows.go` | Windows Firewall rules through the built-in COM interface |
-| `win_windows.go` | Registry, services, accounts, security descriptors and other Windows APIs |
-| `block_page.html` | Built-in block page |
-| `dev_other.go`, `devui_other.go` | Test harnesses for non-Windows machines |
-| `app.rc`, `app.manifest`, `app.ico`, `rsrc_windows_amd64.syso` | Icon, version information and manifest |
-| `build.cmd` | Windows build script |
-
----
-
-## FAQ
-
-**Does it slow down browsing?**
-No. Allowed sites go through a direct tunnel; the filter only checks the address.
-
-**Can I use it on several computers on the same network?**
-Yes. Each PC runs its own copy with its own certificate, and nothing is shared over the network.
-
-**The app doesn't appear when I search "filter".**
-Open `filter.exe` directly, unlock, and click **Settings → Add to Start menu**.
-
-**A website shows the block page right after I approved it.**
-Reload the page. If it still happens, check whether it was approved for the main domain (for example `spotify.com`).
-
-**Where are the logs?**
-`C:\Program Files\Local Web Filter\state\service.log` and `guard.log`.
-
----
-
-## License
-
-Released under the [MIT License](LICENSE). Copyright (c) 2026 yitz.
