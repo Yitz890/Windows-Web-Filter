@@ -8,7 +8,7 @@ Made by **yitz**.
 
 ## Download
 
-**To download the filter, [click here](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Bugs_Fixes/filter.exe).**
+**To download the filter, [click here](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Multiple_Users/filter.exe).**
 
 > ⚠️ **Windows Defender will flag the app.** This is expected. See [Windows Defender warning](#windows-defender-warning) for how to allow it and why it happens.
 
@@ -70,7 +70,7 @@ Made by **yitz**.
 - Microsoft Edge (included with Windows) to show the app window; Chrome or your default browser is used if Edge is missing
 
 ### Install
-1. Download `filter.exe` from here: [https://github.com/Yitz890/Windows-Web-Filter/releases/download/Filter/filter.exe](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Filter/filter.exe)
+1. Download `filter.exe` from here: [/releases/download/Filter/filter.exe](/releases/download/Filter/filter.exe)
 2. Optional: list the websites you want to allow in `allowed_sites.txt`, one per line. Setup prefills them.
 3. Double-click `filter.exe` and approve the administrator prompt.
 4. Follow the wizard:
