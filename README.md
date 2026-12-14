@@ -70,7 +70,7 @@ Made by **yitz**.
 - Microsoft Edge (included with Windows) to show the app window; Chrome or your default browser is used if Edge is missing
 
 ### Install
-1. Download `filter.exe` from here: [/releases/download/Filter/filter.exe](/releases/download/Filter/filter.exe)
+1. Download `filter.exe` from here: [https://github.com/Yitz890/Windows-Web-Filter/releases/download/Multiple_Users/filter.exe](https://github.com/Yitz890/Windows-Web-Filter/releases/download/Multiple_Users/filter.exe)
 2. Optional: list the websites you want to allow in `allowed_sites.txt`, one per line. Setup prefills them.
 3. Double-click `filter.exe` and approve the administrator prompt.
 4. Follow the wizard:
@@ -107,7 +107,7 @@ Defender doesn't know who made this app, and several things it does look like wh
 - **It changes another account's internet settings.** It sets the filtered account's proxy and locks the proxy settings page. Some malware does the same to spy on browsing.
 - **It installs a trusted certificate.** To show the block page on HTTPS sites, it adds a certificate made only for that PC to Windows' trusted list. That's also how traffic-snooping software works.
 - **It adds firewall rules and system services,** and starts them with Windows.
-- **It's built to be hard to remove.** Locked permissions, services that restart each other, and self-repair are exactly what antivirus programs look for in malware that resists removal.
+- **It's built to be hard to remove.** Locked permissions, services that restart each other, and self-repair are anything antivirus programs look for in malware that resists removal.
 - **It's written in Go.** Many malware samples are also Go programs, so Defender's heuristics are stricter with unsigned Go EXEs.
 
 None of this sends any data anywhere: the filter works entirely on the PC, and the full source code is in this repository.
